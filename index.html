@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Structural Vibration Simulator | Eigenvalue & Eigenvector Explorer</title>
+    <meta name="description" content="Interactive educational tool demonstrating eigenvalues and eigenvectors in structural vibrations through a 2-floor building model.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ===== LANDING PAGE ===== -->
+    <section id="landing" class="landing">
+        <div class="stars" id="stars"></div>
+        <div class="grid-overlay"></div>
+        <div class="skyline" id="skyline"></div>
+
+        <div class="landing-content">
+            <div class="landing-badge">
+                <span class="badge-dot"></span>
+                Engineering Visualization Tool
+            </div>
+            <h1 class="landing-title">
+                Structural Vibration
+                <br><span class="title-accent">Simulator</span>
+            </h1>
+            <p class="landing-subtitle">
+                An interactive exploration of <strong>eigenvalues</strong> &amp; <strong>eigenvectors</strong> in structural dynamics
+            </p>
+            <button id="enterBtn" class="enter-btn">
+                <span>Launch Simulator</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </button>
+            <div class="landing-features">
+                <div class="feature-pill">🏗️ 2-Floor Model</div>
+                <div class="feature-pill">📊 Live Graphs</div>
+                <div class="feature-pill">⚡ Mode Shapes</div>
+                <div class="feature-pill">🔬 Real Physics</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SIMULATOR ===== -->
+    <section id="simulator" class="simulator sim-hidden">
+
+        <!-- Header Bar -->
+        <header class="sim-header">
+            <div class="header-left">
+                <div class="sim-logo">SVS</div>
+                <div>
+                    <h2 class="header-title">Structural Vibration Simulator</h2>
+                    <p class="header-sub">2-DOF Shear Building Model</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Idle</span>
+                </div>
+                <button id="backBtn" class="back-btn" title="Back to landing">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="sim-main">
+
+            <!-- LEFT: Control Panel -->
+            <aside class="control-panel" id="controlPanel">
+
+                <!-- Parameters -->
+                <div class="panel-section">
+                    <h3 class="section-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M6 20V4M18 20v-6"/></svg>
+                        Parameters
+                    </h3>
+
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Mass <em>(per floor)</em></span>
+                            <span class="slider-val"><span id="massValue">5000</span> kg</span>
+                        </div>
+                        <input type="range" id="massSlider" min="1000" max="10000" value="5000" step="100">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Stiffness <em>(per story)</em></span>
+                            <span class="slider-val"><span id="stiffValue">100</span> kN/m</span>
+                        </div>
+                        <input type="range" id="stiffSlider" min="10" max="500" value="100" step="5">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Damping</span>
+                            <span class="slider-val"><span id="dampValue">500</span> Ns/m</span>
+                        </div>
+                        <input type="range" id="dampSlider" min="0" max="5000" value="500" step="50">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>EQ Intensity</span>
+                            <span class="slider-val"><span id="eqIntValue">2.0</span> m/s²</span>
+                        </div>
+                        <input type="range" id="eqIntSlider" min="0" max="10" value="2" step="0.1">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>EQ Frequency</span>
+                            <span class="slider-val"><span id="eqFreqValue">1.00</span> Hz</span>
+                        </div>
+                        <input type="range" id="eqFreqSlider" min="0.1" max="5" value="1" step="0.01">
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="panel-section">
+                    <h3 class="section-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16"/></svg>
+                        Controls
+                    </h3>
+                    <div class="button-group">
+                        <button id="startBtn" class="btn btn-primary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+                            Start Simulation
+                        </button>
+                        <button id="resetBtn" class="btn btn-secondary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                            Reset
+                        </button>
+                    </div>
+                    <div class="button-group mode-buttons">
+                        <button id="mode1Btn" class="btn btn-mode">Show Mode 1</button>
+                        <button id="mode2Btn" class="btn btn-mode">Show Mode 2</button>
+                    </div>
+                </div>
+
+                <!-- Natural Frequencies -->
+                <div class="panel-section">
+                    <h3 class="section-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        Natural Frequencies
+                    </h3>
+                    <div class="freq-display">
+                        <div class="freq-card">
+                            <span class="freq-label">Mode 1</span>
+                            <span class="freq-value">ω₁ = <strong id="omega1">2.77</strong> rad/s</span>
+                            <span class="freq-hz">f₁ = <strong id="freq1">0.44</strong> Hz</span>
+                        </div>
+                        <div class="freq-card">
+                            <span class="freq-label">Mode 2</span>
+                            <span class="freq-value">ω₂ = <strong id="omega2">7.24</strong> rad/s</span>
+                            <span class="freq-hz">f₂ = <strong id="freq2">1.15</strong> Hz</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Math Equations -->
+                <div class="panel-section">
+                    <h3 class="section-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h6M4 17h6M14 4l-4 16M18 4l-4 16"/></svg>
+                        Governing Equations
+                    </h3>
+                    <div class="math-equations">
+                        <div class="equation"><span class="eq-bold">A</span>x = λx</div>
+                        <div class="equation"><span class="eq-bold">M</span>x'' + <span class="eq-bold">K</span>x = 0</div>
+                        <div class="equation">(<span class="eq-bold">K</span> − λ<span class="eq-bold">M</span>)x = 0</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- RIGHT: Visualization Area -->
+            <div class="viz-area">
+                <div class="viz-top">
+                    <div class="building-panel">
+                        <div class="panel-header">
+                            <h3>Building Response</h3>
+                            <div class="mode-indicator" id="modeIndicator"></div>
+                        </div>
+                        <canvas id="buildingCanvas"></canvas>
+                    </div>
+                </div>
+                <div class="viz-bottom">
+                    <div class="graph-panel">
+                        <div class="panel-header">
+                            <h3>Displacement vs Time</h3>
+                            <div class="graph-legend">
+                                <span class="legend-item legend-f1">Floor 1</span>
+                                <span class="legend-item legend-f2">Floor 2</span>
+                            </div>
+                        </div>
+                        <canvas id="graphCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Resonance Warning -->
+        <div class="resonance-warning" id="resonanceWarning">
+            <div class="warning-content">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span class="warning-text">⚠ Danger: Resonance Detected</span>
+                <span class="warning-sub">Earthquake frequency matches natural frequency — amplitudes growing!</span>
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>
